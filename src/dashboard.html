@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Visitor counter dashboard</title>
+<style>
+  body { font-family: system-ui, sans-serif; margin: 2rem auto; max-width: 760px; padding: 0 1rem; color: #1c1c1c; }
+  h1 { font-size: 1.4rem; }
+  form { display: flex; gap: .5rem; flex-wrap: wrap; margin-bottom: 1rem; }
+  input, select, button { font: inherit; padding: .45rem .6rem; }
+  input[type=password] { flex: 1 1 260px; }
+  .cards { display: flex; gap: 1rem; flex-wrap: wrap; }
+  .card { border: 1px solid #ddd; border-radius: 8px; padding: .8rem 1rem; min-width: 140px; }
+  .card b { display: block; font-size: 1.5rem; }
+  table { border-collapse: collapse; width: 100%; margin-top: .5rem; }
+  th, td { text-align: left; border-bottom: 1px solid #eee; padding: .3rem .4rem; }
+  .muted { color: #666; font-size: .9rem; }
+  .error { color: #b00020; }
+</style>
+</head>
+<body>
+<h1>Visitor counter</h1>
+<p class="muted">The token is kept only in this page's memory. Nothing is stored in cookies or browser storage.</p>
+<form id="form">
+  <input id="token" type="password" autocomplete="off" placeholder="Stats token" required>
+  <select id="view">
+    <option value="humans" selected>Humans</option>
+    <option value="bots">Bots</option>
+    <option value="all">All</option>
+  </select>
+  <select id="days">
+    <option value="7">Last 7 days</option>
+    <option value="30" selected>Last 30 days</option>
+    <option value="90">Last 90 days</option>
+  </select>
+  <button type="submit">Show</button>
+</form>
+<p id="error" class="error"></p>
+<div class="cards">
+  <div class="card"><span class="muted">Views</span><b id="views">–</b></div>
+  <div class="card"><span class="muted">Unique visitors</span><b id="unique">–</b></div>
+</div>
+<h2 style="font-size:1.1rem">Top paths</h2>
+<table><thead><tr><th>Path</th><th>Views</th></tr></thead><tbody id="paths"></tbody></table>
+<h2 style="font-size:1.1rem">Top referrers</h2>
+<table><thead><tr><th>Origin</th><th>Views</th></tr></thead><tbody id="refs"></tbody></table>
+<h2 style="font-size:1.1rem">By day</h2>
+<table><thead><tr><th>Day</th><th>Views</th></tr></thead><tbody id="daysBody"></tbody></table>
+<script>
+(function () {
+  var form = document.getElementById("form");
+  var error = document.getElementById("error");
+  function rows(id, list, key) {
+    var body = document.getElementById(id);
+    body.textContent = "";
+    list.forEach(function (item) {
+      var tr = document.createElement("tr");
+      [String(item[key]), String(item.views)].forEach(function (text) {
+        var td = document.createElement("td");
+        td.textContent = text;
+        tr.appendChild(td);
+      });
+      body.appendChild(tr);
+    });
+  }
+  form.addEventListener("submit", function (event) {
+    event.preventDefault();
+    error.textContent = "";
+    var token = document.getElementById("token").value;
+    var view = document.getElementById("view").value;
+    var days = document.getElementById("days").value;
+    fetch("/stats?view=" + encodeURIComponent(view) + "&days=" + encodeURIComponent(days), {
+      headers: { Authorization: "Bearer " + token }
+    }).then(function (res) {
+      if (!res.ok) throw new Error("Request failed (" + res.status + ")");
+      return res.json();
+    }).then(function (data) {
+      document.getElementById("views").textContent = data.views;
+      document.getElementById("unique").textContent = data.unique_visitors;
+      rows("paths", data.top_paths, "path");
+      rows("refs", data.top_referrers, "origin");
+      rows("daysBody", data.by_day, "day");
+    }).catch(function (err) {
+      error.textContent = err.message;
+    });
+  });
+})();
+</script>
+</body>
+</html>

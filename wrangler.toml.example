@@ -1,0 +1,20 @@
+# Copy to wrangler.toml and fill in your values.
+name = "neon-visitor-counter"
+main = "src/worker.js"
+compatibility_date = "2025-01-01"
+compatibility_flags = ["nodejs_compat"]
+
+# HTML is imported as a text module for the dashboard.
+rules = [
+  { type = "Text", globs = ["**/*.html"] }
+]
+
+[vars]
+ALLOWED_ORIGINS = "https://example.com,https://www.example.com"
+
+# Secrets (set with `wrangler secret put DATABASE_URL` and `wrangler secret put STATS_TOKEN`):
+# DATABASE_URL
+# STATS_TOKEN
+
+[triggers]
+crons = ["15 3 * * *"]  # daily purge

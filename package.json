@@ -1,0 +1,21 @@
+{
+  "name": "neon-visitor-counter",
+  "version": "0.1.0",
+  "description": "Cookieless, privacy-first visitor counter for static sites, backed by Cloudflare Workers and Neon Postgres.",
+  "type": "module",
+  "license": "MIT",
+  "author": "Virgil Renfroe",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "test": "node --test test/*.test.js",
+    "migrate": "node scripts/migrate.js"
+  },
+  "dependencies": {
+    "@neondatabase/serverless": "^0.10.4"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "^0.2.17"
+  }
+}
