@@ -17,9 +17,20 @@ const MAX_BODY_BYTES = 4096;
 const RATE_LIMIT_PER_MINUTE = 120;
 const rateBuckets = new Map();
 
+function ipKey(ip) {
+  // Hash the IP in memory so the rate-limit map never holds a raw address.
+  let h = 2166136261;
+  const s = String(ip || "unknown");
+  for (let i = 0; i < s.length; i++) {
+    h ^= s.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  return (h >>> 0).toString(16);
+}
+
 function rateLimited(ip, nowMs) {
   const minute = Math.floor(nowMs / 60000);
-  const key = `${ip}|${minute}`;
+  const key = `${ipKey(ip)}|${minute}`;
   const count = (rateBuckets.get(key) || 0) + 1;
   rateBuckets.set(key, count);
   if (rateBuckets.size > 5000) {
